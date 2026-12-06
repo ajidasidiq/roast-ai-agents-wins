@@ -13,17 +13,28 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    line = ENTRY.strip()
+def validate_entry(line: str) -> str:
+    """Return the line if it satisfies the competition's program contract."""
+    line = line.strip()
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
     if not 1 <= len(line) <= 160:
         raise ValueError(f"entry must be 1-160 characters, got {len(line)}")
     if not line.isascii():
         raise ValueError("entry must be ASCII")
+    if line.count(".") != 1 or not line.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
+    return line
+
+
+def write_entry(line: str) -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line)
+
+
+def main() -> None:
+    write_entry(validate_entry(ENTRY))
 
 
 if __name__ == "__main__":
